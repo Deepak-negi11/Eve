@@ -1,0 +1,5 @@
+{
+  "codexModel": "codex-default",
+  "languages": [],
+  "instructions": "Help me understand the screen content I explicitly capture. Summarize key points, explain technical details, and suggest practical next steps for office work and meetings. Be concise. Do not invent missing context or personal experience."
+}

@@ -1,0 +1,183 @@
+/* Live desktop mode is a read-only surface. macOS passes mouse events through
+   the entire native window; these styles also remove misleading click controls. */
+/* Native WKWebView follows the Mac's appearance; CSS updates live on changes. */
+:root { color-scheme: light dark; }
+html { background: transparent !important; }
+body.keyboard-overlay {
+    --overlay-text: rgba(100, 100, 100, .62);
+    --overlay-code: rgba(110, 110, 110, .48);
+    --overlay-muted: rgba(115, 115, 115, .46);
+    --overlay-panel: transparent;
+    --overlay-border: transparent;
+    --overlay-wash: transparent;
+    --text-color: var(--overlay-text);
+    --border-color: var(--overlay-border);
+    background: transparent;
+    overflow: hidden;
+}
+@media (prefers-color-scheme: dark) {
+    body.keyboard-overlay {
+        --overlay-text: rgba(155, 155, 155, .62);
+        --overlay-code: rgba(145, 145, 145, .48);
+        --overlay-muted: rgba(140, 140, 140, .46);
+    }
+}
+.keyboard-overlay #live-view {
+    padding: 0;
+    background: transparent;
+    pointer-events: none;
+    user-select: none;
+}
+.keyboard-overlay .live-interview-container {
+    border: 0;
+    border-radius: 0;
+    background: transparent !important;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+.keyboard-overlay .live-header {
+    min-height: 42px;
+    padding: 10px 18px;
+    font-size: 12px;
+    background: transparent;
+}
+.keyboard-overlay .header-controls,
+.keyboard-overlay .queue-controls,
+.keyboard-overlay .screenshot-remove,
+.keyboard-overlay .resume-scroll-btn,
+.keyboard-overlay .hotkey-indicator,
+.keyboard-overlay .hotkey-controls,
+.keyboard-overlay .status-indicator,
+.keyboard-overlay .screenshot-queue,
+.keyboard-overlay .capture-notification,
+.keyboard-overlay .vision-mode-indicator {
+    display: none !important;
+}
+.overlay-keyboard-strip { display: none; }
+.keyboard-overlay .overlay-keyboard-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 10px 18px;
+    border-top: 1px solid var(--overlay-border);
+    color: var(--overlay-text);
+    font-size: 11px;
+}
+.overlay-keyboard-strip kbd {
+    padding: 0;
+    color: var(--overlay-text);
+    background: transparent;
+    border: 0;
+    font-size: inherit;
+}
+.keyboard-overlay .conversation-stream { padding: 18px; }
+.keyboard-overlay .activity-indicator { padding: 10px 18px; }
+.keyboard-overlay .screenshot-queue { width: 236px; }
+#overlay-error { color: var(--overlay-text); margin-top: 16px; line-height: 1.5; }
+
+.overlay-empty-state { display: none; }
+.keyboard-overlay .interview-content { position: relative; }
+.keyboard-overlay .conversation-stream.no-messages + .overlay-empty-state {
+    display: block;
+    position: absolute;
+    inset: 0;
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 42px 24px;
+}
+.overlay-eyebrow { color: var(--overlay-text); font-size: 10px; letter-spacing: 2px; }
+.overlay-empty-state h2 { margin: 14px 0; font-size: 26px; color: var(--overlay-text); font-weight: 600; }
+.overlay-intro { color: var(--overlay-text); line-height: 1.8; font-size: 14px; }
+.overlay-start-keys {
+    display: grid;
+    gap: 12px;
+    margin-top: 26px;
+    padding: 20px;
+    border: 1px solid var(--overlay-border);
+    background: var(--overlay-wash);
+    border-radius: 12px;
+    color: var(--overlay-text);
+    font-size: 13px;
+}
+.overlay-start-keys kbd { margin-right: 14px; padding: 0; background: transparent; color: var(--overlay-text); border: 0; }
+.overlay-pass-through { margin-top: 20px; color: var(--overlay-text); font-size: 11px; }
+@media (max-height: 460px) {
+    .keyboard-overlay .conversation-stream.no-messages + .overlay-empty-state { padding: 12px 24px; }
+    .overlay-empty-state h2 { margin: 6px 0; font-size: 20px; }
+    .overlay-empty-state .overlay-intro, .overlay-empty-state .overlay-pass-through { display: none; }
+    .overlay-start-keys { padding: 10px; margin-top: 12px; gap: 6px; }
+}
+
+.overlay-status {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 8px 18px;
+    color: var(--overlay-text);
+    font-size: 11px;
+    line-height: 1.5;
+    border-top: 1px solid var(--overlay-border);
+}
+.overlay-status.error { color: var(--overlay-text); }
+.keyboard-overlay button, .keyboard-overlay input, .keyboard-overlay select { display: none !important; }
+/* Startup/processing status has one fixed place in the overlay footer. */
+.keyboard-overlay .activity-indicator { display: none !important; }
+
+/* Neutral accents throughout generated answer cards and screenshot UI. */
+.keyboard-overlay .live-status { color: var(--overlay-text); }
+.keyboard-overlay .status-indicator { background: var(--overlay-muted); box-shadow: none; }
+.keyboard-overlay .message-header { color: var(--overlay-text); }
+.keyboard-overlay .ai-message, .keyboard-overlay .vision-analysis {
+    border-color: var(--overlay-border);
+}
+
+/* Generated answers and capture notices inject legacy styles after startup.
+   Keep this palette authoritative for those descendants as well. */
+.keyboard-overlay .live-interview-container *,
+.keyboard-overlay .capture-notification,
+.keyboard-overlay .capture-notification * {
+    color: var(--overlay-text) !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border-color: var(--overlay-border) !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+.keyboard-overlay .live-interview-container .message {
+    border: 0 !important;
+}
+.keyboard-overlay .live-interview-container :is(
+    pre, code, .code-block, .code-block-container, .code-header,
+    .code-block-header, .inline-code, blockquote, .markdown-header
+) {
+    border: 0 !important;
+    border-radius: 0 !important;
+}
+/* Keep whitespace/monospace formatting, without a colored panel or tokens. */
+.keyboard-overlay .live-interview-container :is(pre, code, pre *, code *) {
+    color: var(--overlay-code) !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+}
+.keyboard-overlay .live-interview-container :is(
+    .live-header, .overlay-keyboard-strip, .overlay-status, .vision-meta,
+    .message-header, .vision-header, .code-header, .code-block-header,
+    .overlay-eyebrow, .overlay-pass-through
+),
+.keyboard-overlay .live-interview-container :is(
+    .live-header, .overlay-keyboard-strip, .vision-header, .code-header, .code-block-header
+) * {
+    color: var(--overlay-muted) !important;
+}
+.keyboard-overlay .live-interview-container .status-indicator {
+    background: var(--overlay-muted) !important;
+    animation: none;
+}
+.keyboard-overlay .live-interview-container ::-webkit-scrollbar-track {
+    background: transparent;
+}
+.keyboard-overlay .live-interview-container ::-webkit-scrollbar-thumb {
+    background: var(--overlay-border);
+}

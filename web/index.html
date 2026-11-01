@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="/static/css/live-interview.css">
+    <link rel="stylesheet" href="/static/css/markdown-styles.css">
+    <link rel="stylesheet" href="/static/css/hotkeys.css">
+    <link rel="stylesheet" href="/static/css/desktop-overlay.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Overlay code is plain, muted gray; no syntax theme or highlighter. -->
+    <!-- KaTeX for LaTeX math in AI responses (keep in sync with package.json) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.0/katex.min.css"
+        integrity="sha512-ShgGHY1DxXgJ048WLBq4a1WB85Ppw9pb59F5waDdd/mAzSuKfCg4pzrsIECClh+1IhwY3ux6e4ZEbjw15y9kGQ=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.0/katex.min.js"
+        integrity="sha512-PMGpBvoAMUyHk238o5oDsOos5wAGWnc02JgF5lk5T5Nt2K4A2RHW0NyL1jd+IRSh0DmxcQNu0j/OhhrTDfaw0Q=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</head>
+
+<body class="keyboard-overlay">
+    <div id="live-view" class="view active">
+        <div class="live-interview-container">
+            <!-- Header -->
+            <div class="live-header">
+                <div class="live-status">
+                    <span>Aura · Codex</span>
+                </div>
+
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="interview-content">
+                <div class="conversation-stream" id="conversation-stream">
+                    <!-- Dynamic content will be added here -->
+                </div>
+                <div class="overlay-empty-state">
+                    <p class="overlay-eyebrow">AURA · KEYBOARD OVERLAY</p>
+                    <h2>Ready when you are.</h2>
+                    <p class="overlay-intro">Bring Aura to the screen you’re using. Capture what’s there, then analyze it from your keyboard.</p>
+                    <div class="overlay-start-keys">
+                        <span><kbd>⌥ R</kbd> Show here and capture</span>
+                        <span><kbd>⌥ S</kbd> Capture another screen</span>
+                        <span><kbd>⌥ P</kbd> Analyze the queue</span>
+                    </div>
+                    <p class="overlay-pass-through">Clicks pass through to the window underneath.</p>
+                </div>
+            </div>
+
+            <div class="overlay-keyboard-strip" aria-label="Overlay keyboard controls">
+                <span><kbd>⌥R</kbd> Show here + capture</span>
+                <span><kbd>⌥S</kbd> Capture</span>
+                <span><kbd>⌥P</kbd> Analyze</span>
+                <span><kbd>⌥⇧R</kbd> Clear</span>
+                <span><kbd>⌥N</kbd> New chat</span>
+                <span><kbd>⌥↑↓</kbd> Read</span>
+                <span><kbd>⌥Z</kbd> Hide</span>
+                <span><kbd>⌥Esc</kbd> Hide</span>
+                <span><kbd>⌥⇧Q</kbd> Quit</span>
+            </div>
+
+            <p id="overlay-status" class="overlay-status" role="status" aria-live="polite">Connecting to local Codex…</p>
+
+            <!-- Current Activity Indicator -->
+            <div class="activity-indicator" id="activity-indicator">
+                <div class="listening-state">
+                    <div class="pulse"></div>
+                    <span>Connecting…</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

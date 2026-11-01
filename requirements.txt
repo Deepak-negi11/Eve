@@ -1,0 +1,14 @@
+pywebview==6.2.1
+pyobjc-framework-ScreenCaptureKit==13.0; sys_platform == "darwin"
+pywin32; sys_platform == "win32"
+fastapi
+uvicorn[standard]
+pydantic-settings
+openai
+deepgram-sdk==3.*
+requests
+httpx
+orjson
+aiofiles
+pynput
+python-dotenv
