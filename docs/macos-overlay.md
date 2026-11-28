@@ -27,7 +27,7 @@ Capture requests remain serialized and opacity is restored on error. Older Macs
 without this API retain the legacy screencapture fallback. macOS consent and any
 OS renewal prompts still apply; Aura does not cache a fake permission grant.
 
-Aura registers its 20 exact chords with macOS RegisterEventHotKey on the main
+Aura registers its 21 exact chords with macOS RegisterEventHotKey on the main
 thread. This delivers only those shortcuts, without monitoring ordinary typing
 or requiring general input-monitoring permission. The exclusive registration
 flag respects existing hotkey owners. Conflicts are exposed through /api/overlay
@@ -105,7 +105,7 @@ the previous native Codex chat saved. Option+O reconnects/configures without
 resetting the thread. The installed Codex app-server JSON schemas were used to
 verify the thread start/resume/name contracts.
 
-All twenty enabled Mac chords are covered by callback tests through both the
+All twenty-one enabled Mac chords are covered by callback tests through both the
 registered-shortcut adapter and the command dispatcher, including Quit. Rapid
 commands use an in-process FIFO instead of an overwritten temp file. Opacity
 presets are checked through the UI request methods and backend native-alpha

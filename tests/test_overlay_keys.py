@@ -1,4 +1,4 @@
-"""Audit all twenty supported Mac chords without sending OS input."""
+"""Audit all twenty-one supported Mac chords without sending OS input."""
 
 import unittest
 from types import SimpleNamespace
@@ -13,8 +13,9 @@ class OverlayKeyAuditTests(unittest.TestCase):
         self.addCleanup(helper.doCleanups)
         inverse = {value: code for code, value in MAC_KEY_CODES.items()}
         events = [('on_press', SimpleNamespace(name='alt'))]
-        if 'shift+' in combo:
-            events.append(('on_press', SimpleNamespace(name='shift')))
+        for modifier in ('shift', 'ctrl', 'cmd'):
+            if modifier + '+' in combo:
+                events.append(('on_press', SimpleNamespace(name=modifier)))
         token = combo.split('+')[-1]
         key = SimpleNamespace(name=token) if token in ('up','down','left','right','esc') else SimpleNamespace(name=None, vk=inverse[token], char=None)
         events += [('on_press', key), ('on_press', key), ('on_release', key), ('on_release', SimpleNamespace(name='alt'))]
@@ -36,12 +37,13 @@ class OverlayKeyAuditTests(unittest.TestCase):
             'alt+i': ('move', (0, -20)), 'alt+j': ('move', (0, 20)),
             'alt+up': ('scroll', None), 'alt+down': ('scroll', None),
             'alt+[': ('opacity', .4), 'alt+]': ('opacity', .6),
+            'ctrl+cmd+alt+a': ('reveal', None),
         }
         for combo, (kind, expected) in cases.items():
             with self.subTest(combo=combo):
                 manager, keyboard = self.manager(combo)
                 bindings = keyboard.Listener.call_args.kwargs['bindings']
-                self.assertEqual(len(bindings), 20)
+                self.assertEqual(len(bindings), 21)
                 for unavailable in ('x','v','q','w','e','t','m','u'):
                     self.assertNotIn(f'<alt>+{unavailable}', bindings)
                 commands = []
@@ -53,6 +55,7 @@ class OverlayKeyAuditTests(unittest.TestCase):
                 else:
                     self.assertFalse(commands)
                 if kind == 'hide': manager.mac_controls.toggle_visibility.assert_called_once()
+                if kind == 'reveal': manager.mac_controls.reveal.assert_called_once()
                 if kind == 'quit': manager.window.destroy.assert_called_once()
                 if kind == 'move': manager.mac_controls.move.assert_called_once_with(*expected)
                 if kind == 'scroll': manager._start_continuous_scrolling.assert_called_once()
@@ -96,12 +99,12 @@ class OverlayKeyAuditTests(unittest.TestCase):
             module.Quartz.CGEventTapCreate.assert_not_called()
             for chord in bindings:
                 tokens = frozenset(part.strip('<>') for part in chord.split('+'))
-                key = next(iter(tokens - {'alt', 'shift'}))
+                key = next(iter(tokens - {'alt', 'shift', 'ctrl', 'cmd'}))
                 listener._registered_event(tokens, code_by_key[key], True)
                 listener._registered_event(tokens, code_by_key[key], False)
             listener.stop()
             listener.join()
-        self.assertEqual(len(callbacks), 20)
+        self.assertEqual(len(callbacks), 21)
         for callback in callbacks.values():
             callback.assert_called_once()
         self.assertFalse(dispatcher.pressed)

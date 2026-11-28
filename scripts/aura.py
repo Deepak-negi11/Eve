@@ -18,12 +18,13 @@ from aura_runtime import copy_application, source_project
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT))
 from core.overlay_config import DEFAULT_OVERLAY_OPACITY
+from core.app_paths import log_dir, log_file, state_dir
 ENTRY = PROJECT / 'main.py'
 PYTHON = PROJECT / 'venv' / 'bin' / 'python'
-STATE = Path.home() / 'Library' / 'Application Support' / 'Aura'
-LOG_DIR = Path.home() / 'Library' / 'Logs' / 'Aura'
+STATE = state_dir()
+LOG_DIR = log_dir()
 PID_FILE = STATE / 'launcher.json'
-LOG_FILE = LOG_DIR / 'aura.log'
+LOG_FILE = log_file()
 RUNTIME = STATE / 'runtime'
 
 

@@ -19,3 +19,8 @@ build/
 *.spec
 # AI Provider configuration file with secret keys
 ai_providers.json
+# The macOS app build spec is source, not an artifact
+!packaging/macos/Aura.spec
+
+# Runtime logs
+*.log

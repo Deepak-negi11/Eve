@@ -12,11 +12,11 @@ import time
 
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT))
+from core.app_paths import log_dir, state_dir
+from core.keyboard_shortcuts import REVEAL_SHORTCUT as BINDING, REVEAL_SHORTCUT_LABEL as LABEL
 PYTHON = PROJECT / 'venv/bin/python'
-STATE = Path.home() / 'Library/Application Support/Aura'
-LOG_DIR = Path.home() / 'Library/Logs/Aura'
-BINDING = '<ctrl>+<alt>+<cmd>+a'
-LABEL = 'Control+Option+Command+A'
+STATE = state_dir()
+LOG_DIR = log_dir()
 
 
 class StartupShortcut:

@@ -3,13 +3,15 @@
 import json
 from pathlib import Path
 
+from core.app_paths import overlay_config_path
+
 CONFIG_PATH = Path(__file__).resolve().parents[1] / 'overlay_config.json'
 DEFAULT_INSTRUCTIONS = 'Help with the screen content I capture. Be concise and suggest practical next steps.'
 DEFAULT_OVERLAY_OPACITY = 0.1
 
 
 def load_overlay_config(path=None):
-    path = Path(path) if path is not None else CONFIG_PATH
+    path = Path(path) if path is not None else overlay_config_path()
     data = json.loads(path.read_text(encoding='utf-8'))
     model = data.get('codexModel', 'codex-default')
     languages = data.get('languages', [])

@@ -9,15 +9,19 @@ import plistlib
 import subprocess
 import sys
 
-from aura_runtime import copy_application
-
 PROJECT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT))
+sys.path.insert(0, str(PROJECT / 'scripts'))
+from aura_runtime import copy_application
+from core.app_paths import log_dir, state_dir
+from core.keyboard_shortcuts import REVEAL_SHORTCUT_LABEL
+
 LABEL = 'local.aura.keyboard'
 AGENT = Path.home() / 'Library/LaunchAgents' / (LABEL + '.plist')
 HELPER = PROJECT / 'scripts/aura_hotkey.py'
 PYTHON = PROJECT / 'venv/bin/python'
-LOG_DIR = Path.home() / 'Library/Logs/Aura'
-RUNTIME = Path.home() / 'Library/Application Support/Aura/runtime'
+LOG_DIR = log_dir()
+RUNTIME = state_dir() / 'runtime'
 
 
 def main():
@@ -36,7 +40,7 @@ def main():
         AGENT.unlink(missing_ok=True)
         status_file = RUNTIME.parent / 'keyboard.json'
         if status_file.exists():
-            status_file.write_text(json.dumps({'ready': False, 'shortcut': 'Control+Option+Command+A'}))
+            status_file.write_text(json.dumps({'ready': False, 'shortcut': REVEAL_SHORTCUT_LABEL}))
         print('Removed the Aura launch shortcut. The aura Terminal command still works.')
         return
     if not PYTHON.is_file():
@@ -54,7 +58,7 @@ def main():
     result = subprocess.run(['launchctl', 'bootstrap', domain, str(AGENT)], capture_output=True, text=True)
     if result.returncode:
         parser.error('Could not start Aura\'s shortcut helper: ' + result.stderr.strip())
-    print('Installed Control+Option+Command+A. The shortcut also starts at login.')
+    print('Installed {}. The shortcut also starts at login.'.format(REVEAL_SHORTCUT_LABEL))
 
 
 if __name__ == '__main__':

@@ -8,6 +8,19 @@ import threading
 import time
 from pathlib import Path
 
+# As /Applications/Aura.app, move cwd to Application Support and log to
+# ~/Library/Logs/Aura before anything below reads .env or relative files.
+from core.app_paths import is_bundled_app, prepare_app_environment, resource_dir
+prepare_app_environment()
+WEB_DIR = resource_dir() / 'web'
+
+# Aura.app opened from Finder/Spotlight/Launchpad: let launchd own the running
+# copy (KeepAlive restarts it after crashes) and exit this unmanaged launch.
+if is_bundled_app() and sys.platform == 'darwin':
+    from core import macos_agent
+    if not macos_agent.is_managed_launch() and macos_agent.hand_off_to_launchd(sys.executable):
+        sys.exit(0)
+
 # --- Auto-create .env from .env.example if missing ---
 # This must run BEFORE any first-party import: window_manager and core.config
 # both read .env at import time, so creating it afterwards meant a freshly
@@ -268,12 +281,12 @@ app.include_router(config_api.router)
 
 # Mount the 'web' directory to serve static files (CSS, JS)
 # This makes files in 'web/css' and 'web/js' available under '/static/css' and '/static/js'
-app.mount("/static", StaticFiles(directory="web"), name="static")
+app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
 
 @app.get("/")
 async def read_index(request: Request):
     """Serves the main index.html file."""
-    return FileResponse(os.path.join('web', 'index.html'))
+    return FileResponse(str(WEB_DIR / 'index.html'))
 
 # --- Async Server Management ---
 class UvicornServer:
@@ -298,6 +311,9 @@ class UvicornServer:
         self.server = uvicorn.Server(config)
         self.server_task = asyncio.create_task(self.server.serve())
         print(f"🚀 Uvicorn server started on {self.host}:{self.port}")
+        if is_bundled_app() and sys.platform == 'darwin':
+            from core import macos_agent
+            macos_agent.record_running(self.port)
         
     async def stop(self):
         """Stop the Uvicorn server gracefully"""
@@ -450,6 +466,11 @@ def setup_webview_window():
             # before_show runs synchronously on Cocoa's main thread, before any
             # content is visible. No clickable setup frame can flash on launch.
             manager.set_overlay_mode(True, show=False)
+            try:
+                from core.macos_app import install_status_item
+                install_status_item(manager, window)
+            except Exception as error:
+                print(f"⚠️ Menu bar item unavailable: {error}")
 
     # Window shown event handler
     def on_window_shown():
@@ -536,6 +557,9 @@ def main():
         if window_manager.window_manager.is_macos:
             from core.macos_runtime import install_overlay_startup
             install_overlay_startup()
+            from webview.platforms import cocoa
+            from core.macos_app import install_reopen_handler
+            install_reopen_handler(cocoa.BrowserView.AppDelegate, window_manager.window_manager.reveal_overlay)
         webview.start(debug=DEV_MODE)
         
     except KeyboardInterrupt:
@@ -547,6 +571,8 @@ def main():
         print("🧹 Final cleanup...")
         asyncio_service_thread.stop()
         print("✅ Application shutdown complete")
+    # Status 0 tells launchd the user quit; anything else means restart Aura.
+    return 0 if window_manager.window_manager.quit_requested or not is_bundled_app() else 1
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

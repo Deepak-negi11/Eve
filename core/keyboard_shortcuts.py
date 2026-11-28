@@ -1,5 +1,10 @@
 """Match desktop shortcuts independently of Option-generated text on macOS."""
 
+# The one global chord that summons the overlay, shared by the in-app binding
+# (window_manager) and the standalone launch agent (scripts/aura_hotkey).
+REVEAL_SHORTCUT = '<ctrl>+<alt>+<cmd>+a'
+REVEAL_SHORTCUT_LABEL = 'Control+Option+Command+A'
+
 # macOS virtual key codes identify physical keys, matching KeyboardEvent.code
 # in the web UI. In particular, Option+E may arrive as a dead key with no char.
 MAC_KEY_CODES = {

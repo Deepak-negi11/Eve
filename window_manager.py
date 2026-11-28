@@ -17,7 +17,7 @@ from typing import Optional
 from threading import Thread, Lock
 from pynput import keyboard
 from dotenv import dotenv_values
-from core.keyboard_shortcuts import ShortcutDispatcher
+from core.keyboard_shortcuts import ShortcutDispatcher, REVEAL_SHORTCUT
 
 # --- Scroll Configuration ---
 # Configurable via .env — controls Alt+Up/Down scroll behaviour
@@ -278,6 +278,8 @@ class WindowManager:
         self.current_transparency = DEFAULT_OVERLAY_OPACITY if self.is_macos else 1.0
         self.is_ghost_mode = False
         self.overlay_enabled = False
+        # Set only by an explicit Quit; any other exit lets launchd restart Aura.
+        self.quit_requested = False
         self._capture_lock = Lock()
         self.screen_share_monitor_active = False
         self.hidden_screen_share_windows = set()
@@ -1049,12 +1051,17 @@ class WindowManager:
             return False
 
         def on_quit():
+            self.quit_requested = True
             if self.window:
                 self.window.destroy()
             return False
 
         def on_new_chat():
             self.send_interview_command('new_chat')
+            return False
+
+        def on_reveal():
+            self.reveal_overlay()
             return False
 
         def on_opacity_down():
@@ -1154,6 +1161,7 @@ class WindowManager:
                 '<alt>+n': on_new_chat,
                 '<alt>+esc': on_end_session,
                 '<alt>+<shift>+q': on_quit,
+                REVEAL_SHORTCUT: on_reveal,
                 '<alt>+[': on_opacity_down,
                 '<alt>+]': on_opacity_up,
             })
